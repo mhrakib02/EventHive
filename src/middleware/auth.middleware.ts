@@ -2,16 +2,14 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import env from "../config/env";
-
 declare module "express-serve-static-core" {
     interface Request {
         user?: {
             id: number;
             role: "attendee" | "organizer";
         };
+     }
     }
-}
-
 const authMiddleware = (
     req: Request,
     res: Response,
@@ -28,7 +26,6 @@ const authMiddleware = (
             });
             return;
         }
-
         const token = authHeader.startsWith("Bearer ")
             ? authHeader.split(" ")[1]
             : authHeader;
@@ -41,7 +38,6 @@ const authMiddleware = (
             });
             return;
         }
-
         const decoded = jwt.verify(token, env.JWT_SECRET as string);
 
         req.user = decoded as {
@@ -84,5 +80,6 @@ export const authorizeRole = (
         next();
     };
 };
+
 
 export default authMiddleware;
