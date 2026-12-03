@@ -89,7 +89,8 @@ const getMyBookings = async (req: Request, res: Response) => {
                 'title', events.title,
                 'date', events.date,
                 'location', events.location
-            ) AS event
+            ) 
+         AS event
          FROM bookings
          JOIN events ON bookings.event_id = events.id
          WHERE bookings.attendee_id = $1
@@ -140,11 +141,9 @@ const cancelBooking = async (req: Request, res: Response) => {
         );
 
         const event = eventResult.rows[0];
-
         if (new Date(event.date) < new Date()) {
             throw new AppError("Cannot cancel booking for a past event", 400);
         }
-
         await client.query(
             `UPDATE bookings
              SET status = 'cancelled',
@@ -152,7 +151,6 @@ const cancelBooking = async (req: Request, res: Response) => {
              WHERE id = $1`,
             [id]
         );
-
         await client.query(
             `UPDATE events
              SET available_seats = available_seats + $1,
@@ -160,22 +158,19 @@ const cancelBooking = async (req: Request, res: Response) => {
              WHERE id = $2`,
             [booking.tickets_booked, booking.event_id]
         );
-
         await client.query("COMMIT");
-
         res.status(200).json({
-            success: true,
-            message: "Booking cancelled successfully",
-            data: null
+         success: true,
+         message: "Booking cancelled successfully",
+         data: null
         });
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
     } finally {
-        client.release();
+     client.release();
     }
 };
-
 
 export const bookingController = {
     createBooking,
